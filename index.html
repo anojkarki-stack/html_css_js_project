@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div id="authPage" class="auth-container">
+    <div class="auth-box">
+        <div class="brand">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <h2>Stock<span>Pro</span></h2>
+        </div>
+
+        <div id="loginForm">
+            <h1>Welcome Back!</h1>
+            <p>Login to manage your inventory.</p>
+
+            <form id="loginFormElement">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="Enter email" required>
+
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password" required>
+
+                <button type="submit" class="primary-btn">Login <i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+
+            <p class="switch-text">Don't have an account?
+                <a href="#" id="showRegister">Register</a>
+            </p>
+        </div>
+
+        <div id="registerForm" class="hidden">
+            <h1>Create Account</h1>
+            <p>Register to access StockPro.</p>
+
+            <form id="registerFormElement">
+                <label>Full Name</label>
+                <input type="text" id="regName" placeholder="Full name" required>
+
+                <label>Email Address</label>
+                <input type="email" id="regEmail" placeholder="Email address" required>
+
+                <label>Phone Number</label>
+                <input type="tel" id="regPhone" placeholder="Phone number" required>
+
+                <label>Password</label>
+                <input type="password" id="regPassword" placeholder="Create password" required>
+
+                <label>Confirm Password</label>
+                <input type="password" id="regConfirm" placeholder="Confirm password" required>
+
+                <button type="submit" class="primary-btn">Create Account</button>
+            </form>
+
+            <p class="switch-text">Already registered?
+                <a href="#" id="showLogin">Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div id="app" class="app hidden">
+
+    <aside class="sidebar">
+        <div class="brand sidebar-brand">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <h2>Stock<span>Pro</span></h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            <a href="#" class="nav-link" data-page="products"><i class="fa-solid fa-box"></i> Products</a>
+            <a href="#" class="nav-link" data-page="stock"><i class="fa-solid fa-warehouse"></i> Stock Management</a>
+            <a href="#" class="nav-link" data-page="sales"><i class="fa-solid fa-cart-shopping"></i> Sales</a>
+            <a href="#" class="nav-link" data-page="purchases"><i class="fa-solid fa-truck"></i> Purchases</a>
+        </nav>
+
+        <p class="menu-heading">MANAGEMENT</p>
+
+        <nav>
+            <a href="#" class="nav-link" data-page="customers"><i class="fa-solid fa-users"></i> Customers</a>
+            <a href="#" class="nav-link" data-page="suppliers"><i class="fa-solid fa-building"></i> Suppliers</a>
+            <a href="#" class="nav-link" data-page="reports"><i class="fa-solid fa-chart-column"></i> Reports</a>
+            <a href="#" class="nav-link" data-page="notifications"><i class="fa-solid fa-bell"></i> Notifications <span id="alertCount" class="alert-count">0</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="nav-link" data-page="profile"><i class="fa-solid fa-user"></i> My Profile</a>
+            <a href="#" class="nav-link logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p>Welcome to your inventory management system</p>
+            </div>
+
+            <div class="topbar-right">
+                <button class="icon-btn" onclick="showPage('notifications')">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <div class="avatar" id="userAvatar">A</div>
+                    <div>
+                        <strong id="headerName">Admin</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section id="dashboard" class="page active-page">
+
+            <div class="welcome-banner">
+                <div>
+                    <h2>Inventory Overview</h2>
+                    <p>Monitor your products, stock and business performance.</p>
+                </div>
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card purple">
+                    <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+                    <p>Total Products</p>
+                    <h2 id="totalProducts">0</h2>
+                    <small>Registered products</small>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fa-solid fa-warehouse"></i></div>
+                    <p>Total Stock Units</p>
+                    <h2 id="totalStock">0</h2>
+                    <small>Available inventory</small>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    <p>Stock Value</p>
+                    <h2 id="stockValue">Rs. 0</h2>
+                    <small>Current inventory value</small>
+                </div>
+
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <p>Low Stock Items</p>
+                    <h2 id="lowStock">0</h2>
+                    <small>Products need attention</small>
+                </div>
+            </div>
+
+            <div class="stats-grid secondary-stats">
+                <div class="mini-card">
+                    <p>Total Sales</p>
+                    <h2 id="totalSales">Rs. 0</h2>
+                </div>
+                <div class="mini-card">
+                    <p>Total Purchases</p>
+                    <h2 id="totalPurchases">Rs. 0</h2>
+                </div>
+                <div class="mini-card">
+                    <p>Customers</p>
+                    <h2 id="totalCustomers">0</h2>
+                </div>
+                <div class="mini-card">
+                    <p>Suppliers</p>
+                    <h2 id="totalSuppliers">0</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Sales Overview</h3>
+                        <span>Recent performance</span>
+                    </div>
+                    <canvas id="salesChart"></canvas>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Stock Distribution</h3>
+                    </div>
+                    <canvas id="stockChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Recent Products</h3>
+                    <button class="small-btn" onclick="showPage('products')">View All</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentProducts"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="page">
+            <div class="section-heading">
+                <div>
+                    <h2>Product Management</h2>
+                    <p>Manage all registered products.</p>
+                </div>
+                <button class="primary-btn" onclick="openModal('productModal')"><i class="fa-solid fa-plus"></i> Add Product</button>
+            </div>
+
+            <div class="toolbar">
+                <input type="text" id="productSearch" placeholder="Search product...">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option>Electronics</option>
+                    <option>Clothing</option>
+                    <option>Food</option>
+                    <option>Furniture</option>
+                    <option>Stationery</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Cost Price</th>
+                                <th>Selling Price</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="stock" class="page">
+            <div class="section-heading">
+                <div>
+                    <h2>Stock Management</h2>
+                    <p>Track stock in, stock out and available quantities.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="mini-card"><p>Stock In</p><h2 id="stockInCount">0</h2></div>
+                <div class="mini-card"><p>Stock Out</p><h2 id="stockOutCount">0</h2></div>
+                <div class="mini-card"><p>Available Units</p><h2 id="availableUnits">0</h2></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header"><h3>Update Stock</h3></div>
+                <form id="stockForm" class="form-grid">
+                    <div>
+                        <label>Select Product</label>
+                        <select id="stockProduct" required></select>
+                    </div>
+                    <div>
+                        <label>Stock Type</label>
+                        <select id="stockType">
+                            <option value="in">Stock In</option>
+                            <option value="out">Stock Out</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Quantity</label>
+                        <input type="number" id="stockQuantity" min="1" required>
+                    </div>
+                    <div>
+                        <label>Reason</label>
+                        <input type="text" id="stockReason" placeholder="Purchase, return, damage..." required>
+                    </div>
+                    <button class="primary-btn" type="submit">Update Stock</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header"><h3>Stock History</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Reason</th></tr></thead>
+                        <tbody id="stockHistory"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="sales" class="page">
+            <div class="section-heading">
+                <div><h2>Sales Management</h2><p>Record and monitor product sales.</p></div>
+                <button class="primary-btn" onclick="openModal('saleModal')"><i class="fa-solid fa-plus"></i> New Sale</button>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h3>Sales Records</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Sale ID</th><th>Date</th><th>Customer</th><th>Product</th><th>Quantity</th><th>Total</th></tr></thead>
+                        <tbody id="salesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="purchases" class="page">
+            <div class="section-heading">
+                <div><h2>Purchase Management</h2><p>Record incoming products and purchases.</p></div>
+                <button class="primary-btn" onclick="openModal('purchaseModal')"><i class="fa-solid fa-plus"></i> New Purchase</button>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h3>Purchase Records</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Purchase ID</th><th>Date</th><th>Supplier</th><th>Product</th><th>Quantity</th><th>Total</th></tr></thead>
+                        <tbody id="purchaseTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="customers" class="page">
+            <div class="section-heading">
+                <div><h2>Customer Management</h2><p>Manage customer information.</p></div>
+                <button class="primary-btn" onclick="openModal('customerModal')">Add Customer</button>
+            </div>
+            <div class="panel">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Action</th></tr></thead>
+                        <tbody id="customerTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="suppliers" class="page">
+            <div class="section-heading">
+                <div><h2>Supplier Management</h2><p>Manage your suppliers.</p></div>
+                <button class="primary-btn" onclick="openModal('supplierModal')">Add Supplier</button>
+            </div>
+            <div class="panel">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Action</th></tr></thead>
+                        <tbody id="supplierTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="reports" class="page">
+            <div class="section-heading">
+                <div><h2>Reports and Analytics</h2><p>Review your business performance.</p></div>
+                <button class="primary-btn" onclick="exportProducts()">Export Products CSV</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card purple"><p>Revenue</p><h2 id="reportRevenue">Rs. 0</h2></div>
+                <div class="stat-card green"><p>Purchase Cost</p><h2 id="reportCost">Rs. 0</h2></div>
+                <div class="stat-card blue"><p>Estimated Profit</p><h2 id="reportProfit">Rs. 0</h2></div>
+            </div>
+            <div class="panel">
+                <h3>Inventory Summary</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Product</th><th>Quantity</th><th>Cost Price</th><th>Stock Value</th></tr></thead>
+                        <tbody id="reportTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="notifications" class="page">
+            <div class="section-heading">
+                <div><h2>Notifications</h2><p>Check products that need attention.</p></div>
+            </div>
+            <div class="panel" id="notificationList"></div>
+        </section>
+
+        <section id="profile" class="page">
+            <div class="section-heading"><div><h2>My Profile</h2><p>Your account information.</p></div></div>
+            <div class="panel profile-panel">
+                <div class="avatar large-avatar" id="profileAvatar">A</div>
+                <h2 id="profileName">Admin</h2>
+                <p id="profileEmail">admin@example.com</p>
+                <p id="profilePhone"></p>
+                <button class="primary-btn" onclick="logout()">Logout</button>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Product Modal -->
+<div class="modal" id="productModal">
+    <div class="modal-content">
+        <div class="modal-header"><h2>Add / Edit Product</h2><button onclick="closeModal('productModal')">&times;</button></div>
+        <form id="productForm">
+            <input type="hidden" id="editProductId">
+            <label>Product Name</label>
+            <input id="productName" required placeholder="Enter product name">
+            <label>Category</label>
+            <select id="productCategory" required>
+                <option value="">Select category</option>
+                <option>Electronics</option><option>Clothing</option><option>Food</option>
+                <option>Furniture</option><option>Stationery</option><option>Other</option>
+            </select>
+            <label>Cost Price (Rs.)</label>
+            <input type="number" id="costPrice" min="0" step="0.01" required>
+            <label>Selling Price (Rs.)</label>
+            <input type="number" id="sellingPrice" min="0" step="0.01" required>
+            <label>Quantity</label>
+            <input type="number" id="productQuantity" min="0" required>
+            <label>Low Stock Alert Level</label>
+            <input type="number" id="minimumStock" min="0" value="5" required>
+            <label>Description</label>
+            <textarea id="productDescription" placeholder="Product details"></textarea>
+            <button class="primary-btn" type="submit">Save Product</button>
+        </form>
+    </div>
+</div>
+
+<!-- Sale Modal -->
+<div class="modal" id="saleModal">
+    <div class="modal-content">
+        <div class="modal-header"><h2>Record New Sale</h2><button onclick="closeModal('saleModal')">&times;</button></div>
+        <form id="saleForm">
+            <label>Customer</label>
+            <select id="saleCustomer" required></select>
+            <label>Product</label>
+            <select id="saleProduct" required></select>
+            <label>Quantity</label>
+            <input type="number" id="saleQuantity" min="1" required>
+            <button class="primary-btn">Complete Sale</button>
+        </form>
+    </div>
+</div>
+
+<!-- Purchase Modal -->
+<div class="modal" id="purchaseModal">
+    <div class="modal-content">
+        <div class="modal-header"><h2>Record New Purchase</h2><button onclick="closeModal('purchaseModal')">&times;</button></div>
+        <form id="purchaseForm">
+            <label>Supplier</label>
+            <select id="purchaseSupplier" required></select>
+            <label>Product</label>
+            <select id="purchaseProduct" required></select>
+            <label>Quantity</label>
+            <input type="number" id="purchaseQuantity" min="1" required>
+            <button class="primary-btn">Complete Purchase</button>
+        </form>
+    </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal" id="customerModal">
+    <div class="modal-content">
+        <div class="modal-header"><h2>Add Customer</h2><button onclick="closeModal('customerModal')">&times;</button></div>
+        <form id="customerForm">
+            <label>Full Name</label><input id="customerName" required>
+            <label>Email</label><input type="email" id="customerEmail" required>
+            <label>Phone</label><input id="customerPhone" required>
+            <label>Address</label><input id="customerAddress" required>
+            <button class="primary-btn">Save Customer</button>
+        </form>
+    </div>
+</div>
+
+<!-- Supplier Modal -->
+<div class="modal" id="supplierModal">
+    <div class="modal-content">
+        <div class="modal-header"><h2>Add Supplier</h2><button onclick="closeModal('supplierModal')">&times;</button></div>
+        <form id="supplierForm">
+            <label>Supplier Name</label><input id="supplierName" required>
+            <label>Email</label><input type="email" id="supplierEmail" required>
+            <label>Phone</label><input id="supplierPhone" required>
+            <label>Company</label><input id="supplierCompany" required>
+            <button class="primary-btn">Save Supplier</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
